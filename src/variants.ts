@@ -1,11 +1,15 @@
 import { Action } from "@7h3laughingman/pf2e-types";
 
-export async function getVariant(action: Action) {
-  const variants = action.variants;
+export async function getVariant(params: { action: Action; event: PointerEvent }) {
+  const variants = params.action.variants;
   if (variants.size == 0) {
-    return action;
+    return params;
   }
-  var choices = Object.fromEntries(variants.entries().map(([k, v]) => [k, _loc(v.name ?? v.slug)]));
+  var choices = Object.fromEntries(
+    [...variants.entries()]
+      .map(([k, v]) => [k, _loc(v.name ?? v.slug)])
+      .toSorted(([, a], [, b]) => a.localeCompare(b, game.i18n.lang)),
+  );
   const field = new foundry.data.fields.StringField({
     required: true,
     choices,
@@ -17,7 +21,8 @@ export async function getVariant(action: Action) {
   const res: { variant?: string } = await foundry.applications.api.DialogV2.input({
     window: { title: "pf2e-convenient-actions.select-variant" },
     content: `<div>${field.toInput({ name: "variant" }).outerHTML}</div>`,
-    ok: { label: "Confirm", icon: "fa-solid fa-check" },
+    ok: { label: "COMMON.Confirm", icon: "fa-solid fa-check" },
   });
-  return res?.variant ? variants.get(res.variant) : undefined;
+  const variant = res?.variant ? variants.get(res.variant) : undefined;
+  return variant && { action: variant, event: params.event };
 }

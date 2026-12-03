@@ -30,10 +30,10 @@ export function getActions(actor?: ActorPF2e) {
           ? "downtime"
           : "encounter",
       onClick: (event, element) =>
-        getVariant(action).then((v) =>
-          executeAction(v, {
+        getVariant({ action, event }).then((p) =>
+          executeAction(p?.action, {
             actors: actor || canvas.tokens.controlled.map((t) => t.actor) || game.user.character,
-            event,
+            event: p?.event,
             skill: getParentStatistic(element),
             statistic: getParentStatistic(element),
           }),
@@ -77,18 +77,18 @@ const isLore = (statistic: string) => statistic.endsWith("-lore");
 
 function executeAction<A extends Action | ActionVariant>(
   action?: A,
-  options: NonNullable<Parameters<A["use"]>[0]> = {},
+  options: NonNullable<Parameters<ActionVariant["use"]>[0]> = {},
 ) {
   if (!action) return;
   if (action.traits.includes("attack")) {
     const modifiers: Modifier[] = [
       new game.pf2e.Modifier({
-        name: _loc("PF2E.MAPAbbreviationLabel", { penalty: "−5" }),
+        label: _loc("PF2E.MAPAbbreviationLabel", { penalty: "−5" }),
         modifier: -5,
         predicate: ["map:1"],
       }),
       new game.pf2e.Modifier({
-        name: _loc("PF2E.MAPAbbreviationLabel", { penalty: "−10" }),
+        label: _loc("PF2E.MAPAbbreviationLabel", { penalty: "−10" }),
         modifier: -10,
         predicate: ["map:2"],
       }),
