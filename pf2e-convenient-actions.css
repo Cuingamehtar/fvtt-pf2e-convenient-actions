@@ -1,0 +1,27 @@
+i.ca-icon {
+    &.one-action::before {
+        font-family: "Pathfinder2eActions", sans-serif;
+        font-style: normal;
+        content: "1";
+    }
+    &.two-actions::before {
+        font-family: "Pathfinder2eActions", sans-serif;
+        font-style: normal;
+        content: "2";
+    }
+    &.three-actions::before {
+        font-family: "Pathfinder2eActions", sans-serif;
+        font-style: normal;
+        content: "3";
+    }
+    &.reaction::before {
+        font-family: "Pathfinder2eActions", sans-serif;
+        font-style: normal;
+        content: "r";
+    }
+    &.free::before {
+        font-family: "Pathfinder2eActions", sans-serif;
+        font-style: normal;
+        content: "f";
+    }
+}
