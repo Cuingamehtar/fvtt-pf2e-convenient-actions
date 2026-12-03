@@ -24,7 +24,7 @@ dist-ssr
 *.sw?
 
 *.lock
-pf2e-skill-issue.js
-pf2e-skill-issue.js.map
+*.js
+*.js.map
 *.zip
 package-lock.json

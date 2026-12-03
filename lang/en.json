@@ -1,3 +1,6 @@
 {
-    "pf2e-convenient-actions": {}
+    "pf2e-convenient-actions": {
+        "other-action": "Other...",
+        "select-variant": "Select Variant"
+    }
 }

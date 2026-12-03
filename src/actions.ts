@@ -1,73 +1,99 @@
-import { Action, SingleCheckAction } from "@7h3laughingman/pf2e-types";
+import {
+  Action,
+  ActionVariant,
+  ActorPF2e,
+  Modifier,
+  SimpleAction,
+} from "@7h3laughingman/pf2e-types";
+
 import { getVariant } from "./variants";
 
 type ContextMenuEntry = ConstructorParameters<
-    typeof foundry.applications.ux.ContextMenu.implementation
+  typeof foundry.applications.ux.ContextMenu.implementation
 >[2][0];
 
 export function getActions(actor?: ActorPF2e) {
-    const actions = game.pf2e.actions.contents;
+  const actions = game.pf2e.actions.contents
+    .filter((a) => !isSimpleAction(a))
+    .toSorted((a, b) => _loc(a.name).localeCompare(_loc(b.name), game.i18n.lang));
 
-    const items: ContextMenuEntry[] = actions.map((action) => {
-        const skills = getActionStatistics(action);
-        const getParentStatistic = (element: HTMLElement) =>
-            element.closest("[data-statistic]")?.dataset?.statistic;
-        return {
-            label: action.name,
-            icon: getIcon(action),
-            classes: hasVariants(action) ? "ca-variants" : undefined,
-            group: action.traits.includes("exploration")
-                ? "exploration"
-                : action.traits.includes("downtime")
-                  ? "downtime"
-                  : "encounter",
-            onClick: (event, element) =>
-                getVariant(action).then((v) =>
-                    v?.use({
-                        actors:
-                            actor ||
-                            canvas.tokens.controlled.map((t) => t.actor) ||
-                            game.user.character,
-                        event,
-                        skill: getParentStatistic(element),
-                    }),
-                ),
-            visible: (element) =>
-                skills === "all" ||
-                skills.includes(getParentStatistic(element)),
-        };
-    });
-    return items;
+  const items: ContextMenuEntry[] = actions.map((action) => {
+    const getParentStatistic = (element: HTMLElement) =>
+      element.closest("[data-statistic]")?.dataset?.statistic;
+    return {
+      label: action.name,
+      icon: getIcon(action),
+      classes: hasVariants(action) ? "ca-variants" : undefined,
+      group: action.traits.includes("exploration")
+        ? "exploration"
+        : action.traits.includes("downtime")
+          ? "downtime"
+          : "encounter",
+      onClick: (event, element) =>
+        getVariant(action).then((v) =>
+          executeAction(v, {
+            actors: actor || canvas.tokens.controlled.map((t) => t.actor) || game.user.character,
+            event,
+            skill: getParentStatistic(element),
+            statistic: getParentStatistic(element),
+          }),
+        ),
+      visible: (element) => statisticMatchesAction(action, getParentStatistic(element)),
+    };
+  });
+
+  return items;
 }
 
-const isSingleCheckAction = (action: Action): action is SingleCheckAction =>
-    action.constructor.name === "SingleCheckAction";
+const isSimpleAction = (action: Action): action is SimpleAction =>
+  action.constructor.name === "SimpleAction";
 
 const hasVariants = (action: Action) => action.variants.size > 0;
 
 function getActionStatistics(action: Action) {
-    if (isSingleCheckAction(action)) {
-        if (action.slug === "aid") return "all";
-        return Array.isArray(action.statistic)
-            ? action.statistic
-            : [action.statistic];
-    }
-    return [];
+  if (isSimpleAction(action)) return [];
+  if (action.slug === "aid") return "all";
+  return Array.isArray(action.statistic) ? action.statistic : [action.statistic];
+}
+
+function statisticMatchesAction(action: Action, statistic: string) {
+  if (action.slug === "aid") return true;
+  if (action.slug === "recall-knowledge" && isLore(statistic)) return true;
+  return getActionStatistics(action).includes(statistic);
 }
 
 function getIcon(action: Action) {
-    if (action.cost) {
-        const c = action.cost;
-        return `ca-icon ${
-            c === 1
-                ? "one-action"
-                : c === 2
-                  ? "two-actions"
-                  : c === 3
-                    ? "three-actions"
-                    : c
-        }`;
-    }
-    if (action.traits.includes("exploration")) return "fa-solid fa-hourglass";
-    if (action.traits.includes("downtime")) return "fa-solid fa-sun";
+  if (action.cost) {
+    const c = action.cost;
+    return `ca-icon ${
+      c === 1 ? "one-action" : c === 2 ? "two-actions" : c === 3 ? "three-actions" : c
+    }`;
+  }
+  if (action.traits.includes("exploration")) return "fa-solid fa-hourglass";
+  if (action.traits.includes("downtime")) return "fa-regular fa-sun";
+}
+
+const isLore = (statistic: string) => statistic.endsWith("-lore");
+
+function executeAction<A extends Action | ActionVariant>(
+  action?: A,
+  options: NonNullable<Parameters<A["use"]>[0]> = {},
+) {
+  if (!action) return;
+  if (action.traits.includes("attack")) {
+    const modifiers: Modifier[] = [
+      new game.pf2e.Modifier({
+        name: _loc("PF2E.MAPAbbreviationLabel", { penalty: "−5" }),
+        modifier: -5,
+        predicate: ["map:1"],
+      }),
+      new game.pf2e.Modifier({
+        name: _loc("PF2E.MAPAbbreviationLabel", { penalty: "−10" }),
+        modifier: -10,
+        predicate: ["map:2"],
+      }),
+    ];
+    options.modifiers = [...(options.modifiers ?? []), ...modifiers];
+  }
+  action.use(options);
 }

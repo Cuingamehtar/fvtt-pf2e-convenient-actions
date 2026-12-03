@@ -30,6 +30,7 @@ i.ca-icon {
     align-items: center;
 }
 .ca-variants::after {
-    content: " ▶";
+    /* content: " ▶"; */
+    content: " (V)";
     margin-left: auto;
 }
