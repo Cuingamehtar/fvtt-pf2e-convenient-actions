@@ -8,7 +8,7 @@ import {
 
 import { getVariant } from "./variants";
 
-type ContextMenuEntry = ConstructorParameters<
+export type ContextMenuEntry = ConstructorParameters<
   typeof foundry.applications.ux.ContextMenu.implementation
 >[2][0];
 

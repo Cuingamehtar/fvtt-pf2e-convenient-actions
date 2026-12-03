@@ -46,14 +46,7 @@
         }
       }
     ],
-    "requires": [
-      {
-        "id": "lib-wrapper",
-        "manifest": "https://github.com/ruipin/fvtt-lib-wrapper/releases/latest/download/module.json",
-        "type": "module",
-        "compatibility": {}
-      }
-    ]
+    "requires": []
   },
   "description": "<p>Right-click to roll an action.</p>",
   "url": "#{URL}#",

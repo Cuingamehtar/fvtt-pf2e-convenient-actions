@@ -1,5 +1,6 @@
 import { CharacterPF2e, CharacterSheetPF2e, NPCSheetPF2e } from "@7h3laughingman/pf2e-types";
 
+import { registerActEnricherContext } from "./act-enricher";
 import { createActionsContextMenu } from "./context-menu";
 
 export const MODULE_ID = "pf2e-convenient-actions";
@@ -12,4 +13,8 @@ Hooks.on("renderCharacterSheetPF2e", (sheet) => {
 Hooks.on("renderNPCSheetPF2e", (sheet) => {
   const { form, actor } = sheet as NPCSheetPF2e;
   createActionsContextMenu(form, actor);
+});
+
+Hooks.once("ready", () => {
+  registerActEnricherContext();
 });
