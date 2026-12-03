@@ -1,7 +1,11 @@
 import { Action, SingleCheckAction } from "@7h3laughingman/pf2e-types";
-import { ContextMenuEntry } from "./context-menu";
+import { getVariant } from "./variants";
 
-export function getActions() {
+type ContextMenuEntry = ConstructorParameters<
+    typeof foundry.applications.ux.ContextMenu.implementation
+>[2][0];
+
+export function getActions(actor?: ActorPF2e) {
     const actions = game.pf2e.actions.contents;
 
     const items: ContextMenuEntry[] = actions.map((action) => {
@@ -11,17 +15,23 @@ export function getActions() {
         return {
             label: action.name,
             icon: getIcon(action),
+            classes: hasVariants(action) ? "ca-variants" : undefined,
             group: action.traits.includes("exploration")
                 ? "exploration"
                 : action.traits.includes("downtime")
                   ? "downtime"
                   : "encounter",
             onClick: (event, element) =>
-                action.use({
-                    actors: _token?.actor ?? game.user.character,
-                    event,
-                    skill: getParentStatistic(element),
-                }),
+                getVariant(action).then((v) =>
+                    v?.use({
+                        actors:
+                            actor ||
+                            canvas.tokens.controlled.map((t) => t.actor) ||
+                            game.user.character,
+                        event,
+                        skill: getParentStatistic(element),
+                    }),
+                ),
             visible: (element) =>
                 skills === "all" ||
                 skills.includes(getParentStatistic(element)),
@@ -32,6 +42,8 @@ export function getActions() {
 
 const isSingleCheckAction = (action: Action): action is SingleCheckAction =>
     action.constructor.name === "SingleCheckAction";
+
+const hasVariants = (action: Action) => action.variants.size > 0;
 
 function getActionStatistics(action: Action) {
     if (isSingleCheckAction(action)) {
@@ -56,4 +68,6 @@ function getIcon(action: Action) {
                     : c
         }`;
     }
+    if (action.traits.includes("exploration")) return "fa-solid fa-hourglass";
+    if (action.traits.includes("downtime")) return "fa-solid fa-sun";
 }

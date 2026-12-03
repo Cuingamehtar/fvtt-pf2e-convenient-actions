@@ -25,3 +25,11 @@ i.ca-icon {
         content: "f";
     }
 }
+.ca-variants {
+    display: flex;
+    align-items: center;
+}
+.ca-variants::after {
+    content: " ▶";
+    margin-left: auto;
+}

@@ -1,61 +1,21 @@
+import { ActorPF2e } from "@7h3laughingman/pf2e-types";
 import { getActions } from "./actions";
 
-export function createActionsContextMenu(element: HTMLElement) {
-    const items = getActions();
-    const selector = "[data-statistic]:has([data-action])";
-    new ContextMenu(element, selector, items, {
-        relative: "cursor",
-        classes: ["expand-down"],
-        fixed: true,
-        jQuery: false,
-    });
-}
-
-export type ContextMenuEntry = {
-    label: string;
-    icon?: string;
-    classes?: string;
-    group?: string;
-    onClick?: ContextMenuCallback;
-    visible?: ContextMenuCondition | boolean;
-};
-
-type ContextMenuCondition = (element: HTMLElement) => boolean;
-type ContextMenuCallback = (
-    event: PointerEvent,
+export function createActionsContextMenu(
     element: HTMLElement,
-) => unknown;
-
-type ContextMenuOptions = {
-    eventName?: string;
-    onOpen?: ContextMenuCallback;
-    onClose?: ContextMenuCallback;
-    /** If true, the context menu is given a fixed position rather than being injected into the target. */
-    fixed?: boolean;
-    relative?: "target" | "cursor";
-    classes?: string[];
-    jQuery?: boolean;
-    closeOnSelect?: boolean;
-};
-
-type ContextMenuRenderOptions = {
-    event: Event;
-    animate: boolean;
-};
-
-declare class ContextMenu {
-    constructor(
-        container: HTMLElement,
-        selector: string,
-        menuItems: ContextMenuEntry[],
-        options?: ContextMenuOptions,
+    actor: ActorPF2e,
+) {
+    const items = getActions(actor);
+    const selector = "[data-statistic]:has([data-action])";
+    new foundry.applications.ux.ContextMenu.implementation(
+        element,
+        selector,
+        items,
+        {
+            relative: "cursor",
+            classes: ["expand-down"],
+            fixed: true,
+            jQuery: false,
+        },
     );
-
-    static create(
-        app: Application,
-        html: HTMLElement,
-        selector: string,
-        menuItems: ContextMenuEntry[],
-        options?: { hookname: string },
-    ): ContextMenu;
 }
