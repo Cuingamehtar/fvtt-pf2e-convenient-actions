@@ -15,6 +15,11 @@ Hooks.on("renderNPCSheetPF2e", (sheet) => {
   createActionsContextMenu(form, actor);
 });
 
-Hooks.once("ready", () => {
-  registerActEnricherContext();
+Hooks.once("init", () => {
+  registerActEnricherContext(document.body);
+});
+
+Hooks.on("renderChatMessageHTML", (message, html) => {
+  if (!message.content.includes("[[/act")) return;
+  registerActEnricherContext(html as unknown as HTMLElement);
 });

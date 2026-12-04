@@ -1,29 +1,51 @@
-import { AbilityTrait } from "@7h3laughingman/pf2e-types";
+import { AbilityTrait, CreaturePF2e } from "@7h3laughingman/pf2e-types";
 
-import { ContextMenuEntry } from "./actions";
+import { getActiveActor, getActorStatistics, splitListString, unique } from "./utils";
 
-export function registerActEnricherContext() {
+export function registerActEnricherContext(parent: HTMLElement) {
   const selector = "span[data-pf2-action]:not([data-pf2-skill])";
-  const items = getSkillItems();
-  const contextMenu = new foundry.applications.ux.ContextMenu.implementation(
-    document.body,
-    selector,
-    items,
+  const items = [
     {
-      relative: "cursor",
-      classes: ["expand-down"],
-      fixed: true,
-      jQuery: false,
+      label: "Roll with...",
+      onClick: async (_: PointerEvent, element: HTMLElement) => {
+        const { statistic, event } = (await chooseStatistic(getActiveActor())) ?? {};
+        if (!statistic) return;
+        onClickInlineActionReplacement(event, element, statistic);
+      },
     },
-  );
+  ];
+  new foundry.applications.ux.ContextMenu.implementation(parent, selector, items, {
+    fixed: true,
+    jQuery: false,
+  });
 }
 
-function getSkillItems(): ContextMenuEntry[] {
-  return Object.entries(CONFIG.PF2E.skills).map(([key, { label }]) => ({
-    label,
-    onClick: (event, element) => onClickInlineActionReplacement(event, element, key),
-    visible: (element) => !element.dataset.pf2Skill,
-  }));
+async function chooseStatistic(actor?: CreaturePF2e) {
+  if (!actor) return undefined;
+  const stats = getActorStatistics(actor);
+
+  var choices = Object.fromEntries(stats.map((s) => [s.slug, s]));
+  const field = new foundry.data.fields.StringField({
+    required: true,
+    choices,
+  });
+
+  const result: { statistic: string; event: PointerEvent | SubmitEvent } | undefined =
+    await foundry.applications.api.DialogV2.input({
+      window: { title: "pf2e-convenient-actions.select-statistic" },
+      content: `<div>${field.toInput({ name: "statistic", localize: true }).outerHTML}</div>`,
+      ok: {
+        label: "COMMON.Confirm",
+        icon: "fa-solid fa-check",
+        callback: (event, button) => {
+          const statistic = String(
+            new foundry.applications.ux.FormDataExtended(button.form).object.statistic,
+          );
+          return { statistic, event };
+        },
+      },
+    });
+  return result;
 }
 
 /** Unfortunate copy-paste from the system */
@@ -82,13 +104,3 @@ async function onClickInlineActionReplacement(
     }
   }
 }
-
-function splitListString(str: string, { delimiter = ",", uniqueResult = true } = {}): string[] {
-  const list = str
-    .split(delimiter)
-    .map((el) => el.trim())
-    .filter((el) => el !== "");
-  return uniqueResult ? unique(list) : list;
-}
-
-const unique = <T>(list: T[]) => Array.from(new Set(list));
