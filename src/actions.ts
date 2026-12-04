@@ -82,7 +82,9 @@ function executeAction<A extends Action | ActionVariant>(
 
 function actionPreprocess(action: Action, actor?: ActorPF2e) {
   const getParentStatistic = (element: HTMLElement) =>
-    element.closest("[data-statistic]")?.dataset?.statistic;
+    element.closest(".perception")
+      ? "perception"
+      : element.closest("[data-statistic]")?.dataset?.statistic;
 
   return {
     label: action.name,

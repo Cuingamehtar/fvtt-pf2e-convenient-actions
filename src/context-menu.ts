@@ -4,7 +4,7 @@ import { getActions } from "./actions";
 
 export function createActionsContextMenu(element: HTMLElement, actor: ActorPF2e) {
   const items = getActions(actor);
-  const selector = "[data-statistic]:has([data-action])";
+  const selector = "[data-statistic]:has([data-action]), .perception:has([data-action])";
   new foundry.applications.ux.ContextMenu.implementation(element, selector, items, {
     fixed: true,
     jQuery: false,
