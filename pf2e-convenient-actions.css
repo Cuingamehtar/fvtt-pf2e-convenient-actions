@@ -1,41 +1,49 @@
 i.ca-icon {
-    &.one-action::before {
-        font-family: "Pathfinder2eActions", sans-serif;
-        font-style: normal;
-        content: "1";
-    }
-    &.two-actions::before {
-        font-family: "Pathfinder2eActions", sans-serif;
-        font-style: normal;
-        content: "2";
-    }
-    &.three-actions::before {
-        font-family: "Pathfinder2eActions", sans-serif;
-        font-style: normal;
-        content: "3";
-    }
-    &.one-to-three-actions::before {
-        font-family: "Pathfinder2eActions", sans-serif;
-        font-style: normal;
-        content: "1 – 3";
-    }
-    &.reaction::before {
-        font-family: "Pathfinder2eActions", sans-serif;
-        font-style: normal;
-        content: "r";
-    }
-    &.free::before {
-        font-family: "Pathfinder2eActions", sans-serif;
-        font-style: normal;
-        content: "f";
-    }
+  &.one-action::before {
+    font-family: "Pathfinder2eActions", sans-serif;
+    font-style: normal;
+    content: "1";
+  }
+  &.two-actions::before {
+    font-family: "Pathfinder2eActions", sans-serif;
+    font-style: normal;
+    content: "2";
+  }
+  &.three-actions::before {
+    font-family: "Pathfinder2eActions", sans-serif;
+    font-style: normal;
+    content: "3";
+  }
+  &.one-to-three-actions::before {
+    font-family: "Pathfinder2eActions", sans-serif;
+    font-style: normal;
+    content: "1 – 3";
+  }
+  &.reaction::before {
+    font-family: "Pathfinder2eActions", sans-serif;
+    font-style: normal;
+    content: "r";
+  }
+  &.free::before {
+    font-family: "Pathfinder2eActions", sans-serif;
+    font-style: normal;
+    content: "f";
+  }
 }
 .ca-variants {
-    display: flex;
-    align-items: center;
+  display: flex;
+  align-items: center;
 }
 .ca-variants::after {
-    /* content: " ▶"; */
-    content: " (V)";
-    margin-left: auto;
+  /* content: " ▶"; */
+  content: " (V)";
+  margin-left: auto;
+}
+/*
+.ca-secret {
+  background: var(--visibility-gm-bg);
+}
+*/
+.ca-secret:hover {
+  background: var(--color-blind-roll-background);
 }

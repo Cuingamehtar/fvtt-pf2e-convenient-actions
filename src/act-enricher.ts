@@ -1,6 +1,13 @@
 import { AbilityTrait, CreaturePF2e } from "@7h3laughingman/pf2e-types";
 
-import { getActiveActor, getActorStatistics, splitListString, unique } from "./utils";
+import {
+  getActiveActor,
+  getActorStatistics,
+  sortByGroupAndLabel,
+  splitListString,
+  statisticGroupLabel,
+  unique,
+} from "./utils";
 
 export function registerActEnricherContext(parent: HTMLElement) {
   const selector = "span[data-pf2-action]";
@@ -31,31 +38,8 @@ export function registerActEnricherContext(parent: HTMLElement) {
 }
 
 async function chooseStatistic(actor?: CreaturePF2e, defaultStatistic?: string) {
-  if (!actor) return undefined;
-  const stats = getActorStatistics(actor);
-
-  const groupOrder = [
-    "PF2E.SkillLabel",
-    "PF2E.SkillLore",
-    "PF2E.Item.Class.FIELDS.perception.label",
-    "PF2E.SavingThrow",
-    "PF2E.Actor.Creature.Spellcasting.ShortLabel",
-  ];
-
-  var choices = Object.fromEntries(
-    stats
-      .map((s) => [s.slug, s] as [string, typeof s])
-      .toSorted(
-        ([, a], [, b]) =>
-          groupOrder.indexOf(a.group) - groupOrder.indexOf(b.group) ||
-          _loc(a.label).localeCompare(_loc(b.label), game.i18n.lang),
-      ),
-  );
-  const field = new foundry.data.fields.StringField({
-    required: true,
-    choices,
-    initial: defaultStatistic,
-  });
+  const field = statisticsField(actor, defaultStatistic);
+  if (!field) return undefined;
 
   const result: { statistic: string; event: PointerEvent | SubmitEvent } | undefined =
     await foundry.applications.api.DialogV2.input({
@@ -130,4 +114,24 @@ async function onClickInlineActionReplacement(
       console.warn(`Skip executing unknown action '${pf2Action}'`);
     }
   }
+}
+
+export function statisticsField(actor?: CreaturePF2e, defaultStatistic?: string) {
+  if (!actor) return undefined;
+  const stats = getActorStatistics(actor);
+
+  const groupOrder = ["skill", "lore", "perception", "save", "class", "spellcasting"];
+
+  var choices = Object.fromEntries(
+    sortByGroupAndLabel(stats, groupOrder).map(
+      (s) =>
+        [s.slug, { label: s.label, group: statisticGroupLabel[s.group] }] as [string, typeof s],
+    ),
+  );
+  const field = new foundry.data.fields.StringField({
+    required: true,
+    choices,
+    initial: defaultStatistic,
+  });
+  return field;
 }

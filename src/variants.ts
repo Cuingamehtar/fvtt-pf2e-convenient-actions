@@ -1,6 +1,6 @@
 import { Action } from "@7h3laughingman/pf2e-types";
 
-export async function getVariant(params: { action: Action; event: PointerEvent }) {
+export async function getVariant(params: { action: Action; event: PointerEvent | SubmitEvent }) {
   const variants = params.action.variants;
   if (variants.size == 0) {
     return params;
@@ -15,11 +15,20 @@ export async function getVariant(params: { action: Action; event: PointerEvent }
     choices,
   });
 
-  const res: { variant?: string } = await foundry.applications.api.DialogV2.input({
-    window: { title: "pf2e-convenient-actions.select-variant" },
-    content: `<div>${field.toInput({ name: "variant" }).outerHTML}</div>`,
-    ok: { label: "COMMON.Confirm", icon: "fa-solid fa-check" },
-  });
-  const variant = res?.variant ? variants.get(res.variant) : undefined;
-  return variant && { action: variant, event: params.event };
+  const res: { variant?: string; event: PointerEvent | SubmitEvent } =
+    await foundry.applications.api.DialogV2.input({
+      window: { title: "pf2e-convenient-actions.select-variant" },
+      content: `<div>${field.toInput({ name: "variant" }).outerHTML}</div>`,
+      ok: {
+        label: "COMMON.Confirm",
+        icon: "fa-solid fa-check",
+        callback: (event, button) => {
+          const variant = String(
+            new foundry.applications.ux.FormDataExtended(button.form).object.variant,
+          );
+          return { variant, event };
+        },
+      },
+    });
+  return res && { action: variants.get(res.variant ?? ""), event: res.event };
 }

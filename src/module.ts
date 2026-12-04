@@ -1,7 +1,7 @@
 import { CharacterPF2e, CharacterSheetPF2e, NPCSheetPF2e } from "@7h3laughingman/pf2e-types";
 
 import { registerActEnricherContext } from "./act-enricher";
-import { createActionsContextMenu } from "./context-menu";
+import { createActionsContextMenu } from "./actions";
 
 export const MODULE_ID = "pf2e-convenient-actions";
 
