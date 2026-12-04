@@ -3,12 +3,22 @@ import { AbilityTrait, CreaturePF2e } from "@7h3laughingman/pf2e-types";
 import { getActiveActor, getActorStatistics, splitListString, unique } from "./utils";
 
 export function registerActEnricherContext(parent: HTMLElement) {
-  const selector = "span[data-pf2-action]:not([data-pf2-skill])";
+  const selector = "span[data-pf2-action]";
   const items = [
     {
-      label: "Roll with...",
+      label: "pf2e-convenient-actions.roll-with",
       onClick: async (_: PointerEvent, element: HTMLElement) => {
-        const { statistic, event } = (await chooseStatistic(getActiveActor())) ?? {};
+        const defaultStatistic =
+          element.dataset.pf2Skill ??
+          (() => {
+            const action = game.pf2e.actions.get(element.dataset.pf2Action ?? "");
+            if (!action) return;
+            if ("statistic" in action) {
+              return Array.isArray(action.statistic) ? action.statistic[0] : action.statistic;
+            }
+          })();
+        const { statistic, event } =
+          (await chooseStatistic(getActiveActor(), defaultStatistic)) ?? {};
         if (!statistic) return;
         onClickInlineActionReplacement(event, element, statistic);
       },
@@ -20,14 +30,31 @@ export function registerActEnricherContext(parent: HTMLElement) {
   });
 }
 
-async function chooseStatistic(actor?: CreaturePF2e) {
+async function chooseStatistic(actor?: CreaturePF2e, defaultStatistic?: string) {
   if (!actor) return undefined;
   const stats = getActorStatistics(actor);
 
-  var choices = Object.fromEntries(stats.map((s) => [s.slug, s]));
+  const groupOrder = [
+    "PF2E.SkillLabel",
+    "PF2E.SkillLore",
+    "PF2E.Item.Class.FIELDS.perception.label",
+    "PF2E.SavingThrow",
+    "PF2E.Actor.Creature.Spellcasting.ShortLabel",
+  ];
+
+  var choices = Object.fromEntries(
+    stats
+      .map((s) => [s.slug, s] as [string, typeof s])
+      .toSorted(
+        ([, a], [, b]) =>
+          groupOrder.indexOf(a.group) - groupOrder.indexOf(b.group) ||
+          _loc(a.label).localeCompare(_loc(b.label), game.i18n.lang),
+      ),
+  );
   const field = new foundry.data.fields.StringField({
     required: true,
     choices,
+    initial: defaultStatistic,
   });
 
   const result: { statistic: string; event: PointerEvent | SubmitEvent } | undefined =

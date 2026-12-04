@@ -13,9 +13,6 @@ export async function getVariant(params: { action: Action; event: PointerEvent }
   const field = new foundry.data.fields.StringField({
     required: true,
     choices,
-    initial: Object.entries(choices).toSorted(([, a], [, b]) =>
-      a.localeCompare(b, game.i18n.lang),
-    )[0][0],
   });
 
   const res: { variant?: string } = await foundry.applications.api.DialogV2.input({

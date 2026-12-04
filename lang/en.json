@@ -1,6 +1,8 @@
 {
     "pf2e-convenient-actions": {
         "other-action": "Other...",
-        "select-variant": "Select Variant"
+        "roll-with": "Roll With...",
+        "select-variant": "Select Variant",
+        "select-statistic": "Select Statistic"
     }
 }

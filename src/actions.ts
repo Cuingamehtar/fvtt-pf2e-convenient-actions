@@ -6,6 +6,7 @@ import {
   SimpleAction,
 } from "@7h3laughingman/pf2e-types";
 
+import { getActiveActor } from "./utils";
 import { getVariant } from "./variants";
 
 export type ContextMenuEntry = ConstructorParameters<
@@ -18,28 +19,7 @@ export function getActions(actor?: ActorPF2e) {
     .toSorted((a, b) => _loc(a.name).localeCompare(_loc(b.name), game.i18n.lang));
 
   const items: ContextMenuEntry[] = actions.map((action) => {
-    const getParentStatistic = (element: HTMLElement) =>
-      element.closest("[data-statistic]")?.dataset?.statistic;
-    return {
-      label: action.name,
-      icon: getIcon(action),
-      classes: hasVariants(action) ? "ca-variants" : undefined,
-      group: action.traits.includes("exploration")
-        ? "exploration"
-        : action.traits.includes("downtime")
-          ? "downtime"
-          : "encounter",
-      onClick: (event, element) =>
-        getVariant({ action, event }).then((p) =>
-          executeAction(p?.action, {
-            actors: actor || canvas.tokens.controlled.map((t) => t.actor) || game.user.character,
-            event: p?.event,
-            skill: getParentStatistic(element),
-            statistic: getParentStatistic(element),
-          }),
-        ),
-      visible: (element) => statisticMatchesAction(action, getParentStatistic(element)),
-    };
+    return actionPreprocess(action, actor);
   });
 
   return items;
@@ -63,6 +43,8 @@ function statisticMatchesAction(action: Action, statistic: string) {
 }
 
 function getIcon(action: Action) {
+  if (action.slug === "drive") return "ca-icon one-to-three-actions";
+  if (action.slug === "lie") return "ca-icon three-actions";
   if (action.cost) {
     const c = action.cost;
     return `ca-icon ${
@@ -96,4 +78,30 @@ function executeAction<A extends Action | ActionVariant>(
     options.modifiers = [...(options.modifiers ?? []), ...modifiers];
   }
   action.use(options);
+}
+
+function actionPreprocess(action: Action, actor?: ActorPF2e) {
+  const getParentStatistic = (element: HTMLElement) =>
+    element.closest("[data-statistic]")?.dataset?.statistic;
+
+  return {
+    label: action.name,
+    icon: getIcon(action),
+    classes: hasVariants(action) ? "ca-variants" : undefined,
+    group: action.traits.includes("exploration")
+      ? "exploration"
+      : action.traits.includes("downtime")
+        ? "downtime"
+        : "encounter",
+    onClick: (event: PointerEvent, element: HTMLElement) =>
+      getVariant({ action, event }).then((p) =>
+        executeAction(p?.action, {
+          actors: actor || getActiveActor(),
+          event: p?.event,
+          skill: getParentStatistic(element),
+          statistic: getParentStatistic(element),
+        }),
+      ),
+    visible: (element: HTMLElement) => statisticMatchesAction(action, getParentStatistic(element)),
+  };
 }

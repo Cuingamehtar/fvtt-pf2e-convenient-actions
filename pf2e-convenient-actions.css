@@ -14,6 +14,11 @@ i.ca-icon {
         font-style: normal;
         content: "3";
     }
+    &.one-to-three-actions::before {
+        font-family: "Pathfinder2eActions", sans-serif;
+        font-style: normal;
+        content: "1 – 3";
+    }
     &.reaction::before {
         font-family: "Pathfinder2eActions", sans-serif;
         font-style: normal;
