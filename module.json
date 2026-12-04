@@ -34,7 +34,7 @@
         "manifest": "https://raw.githubusercontent.com/foundryvtt/pf2e/master/system.json",
         "compatibility": {
           "minimum": "8.6.0",
-          "verified": "8.6.0"
+          "verified": "8.7.2"
         }
       },
       {
@@ -42,7 +42,7 @@
         "type": "system",
         "compatibility": {
           "minimum": "1.6.0",
-          "verified": "1.6.0"
+          "verified": "1.7.2"
         }
       }
     ],
