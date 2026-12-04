@@ -14,13 +14,17 @@ export type ContextMenuEntry = ConstructorParameters<
 >[2][0];
 
 export function getActions(actor?: ActorPF2e) {
-  const actions = game.pf2e.actions.contents
-    .filter((a) => !isSimpleAction(a))
-    .toSorted((a, b) => _loc(a.name).localeCompare(_loc(b.name), game.i18n.lang));
+  const groups = ["encounter", "exploration", "downtime"];
 
-  const items: ContextMenuEntry[] = actions.map((action) => {
-    return actionPreprocess(action, actor);
-  });
+  const actions = game.pf2e.actions.contents.filter((a) => !isSimpleAction(a));
+
+  const items: ContextMenuEntry[] = actions
+    .map((action) => actionPreprocess(action, actor))
+    .toSorted(
+      (a, b) =>
+        groups.indexOf(a.group) - groups.indexOf(b.group) ||
+        _loc(a.label).localeCompare(_loc(b.label), game.i18n.lang),
+    );
 
   return items;
 }
