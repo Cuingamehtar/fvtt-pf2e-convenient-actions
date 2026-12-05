@@ -1,25 +1,25 @@
-import { ActorPF2e } from "@7h3laughingman/pf2e-types";
+import { CreaturePF2e } from "@7h3laughingman/pf2e-types";
 
 import { statisticsField } from "./act-enricher";
-import { actionGroup, isSimpleAction } from "./actions";
+import { ConvenientAction } from "./convenient-action";
 import { actionGroupLabel, sortByGroupAndLabel } from "./utils";
 
-export async function selectAction(actor?: ActorPF2e, defaultStatistic?: string) {
+export async function selectAction(actor?: CreaturePF2e, defaultStatistic?: string) {
   if (!actor) return undefined;
   const statisticField = statisticsField(actor, defaultStatistic);
   if (!statisticField) return undefined;
+
+  const actions = ConvenientAction.getAllActions();
 
   const actionField = new foundry.data.fields.StringField({
     required: true,
     choices: Object.fromEntries(
       sortByGroupAndLabel(
-        [...game.pf2e.actions.values()]
-          .filter((a) => !isSimpleAction(a))
-          .map((a) => ({
-            slug: a.slug,
-            label: a.name,
-            group: actionGroup(a),
-          })),
+        actions.map((a) => ({
+          slug: a.slug,
+          label: a.label,
+          group: a.group,
+        })),
         ["encounter", "exploration", "downtime", "other"],
       ).map((a) => [a.slug, { label: a.label, group: actionGroupLabel[a.group] }]),
     ),
@@ -47,7 +47,7 @@ export async function selectAction(actor?: ActorPF2e, defaultStatistic?: string)
       },
     });
   if (!res) return;
-  const action = game.pf2e.actions.get(res.action ?? "");
+  const action = actions.find((a) => a.slug === res.action);
   return (
     action && {
       action,

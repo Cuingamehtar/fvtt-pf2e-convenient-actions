@@ -106,3 +106,6 @@ export const statisticGroupLabel: Record<string, string> = {
   class: "TYPES.Item.class",
   spellcasting: "PF2E.Actor.Creature.Spellcasting.ShortLabel",
 };
+
+export const last = <T>(arr: T[]) => arr[arr.length - 1];
+export const first = <T>(arr: T[]) => arr[0];

@@ -1,14 +1,18 @@
-import { Action } from "@7h3laughingman/pf2e-types";
+import { AbstractConvenientAction } from "./convenient-action";
+import { first } from "./utils";
 
-export async function getVariant(params: { action: Action; event: PointerEvent | SubmitEvent }) {
-  const variants = params.action.variants;
-  if (variants.size == 0) {
-    return params;
+export async function getVariant(
+  action: AbstractConvenientAction,
+  event: PointerEvent | SubmitEvent,
+) {
+  const variants = action.variants;
+  if (variants.length == 1) {
+    return { variant: first(variants), event };
   }
   var choices = Object.fromEntries(
-    [...variants.entries()]
-      .map(([k, v]) => [k, _loc(v.name ?? v.slug)])
-      .toSorted(([, a], [, b]) => a.localeCompare(b, game.i18n.lang)),
+    variants
+      .toSorted((a, b) => _loc(a.label).localeCompare(_loc(b.label), game.i18n.lang))
+      .map((v) => [v.slug, _loc(v.label ?? v.slug)]),
   );
   const field = new foundry.data.fields.StringField({
     required: true,
@@ -30,5 +34,5 @@ export async function getVariant(params: { action: Action; event: PointerEvent |
         },
       },
     });
-  return res && { action: variants.get(res.variant ?? ""), event: res.event };
+  return res && { variant: variants.find((v) => v.slug === res?.variant), event: res.event };
 }

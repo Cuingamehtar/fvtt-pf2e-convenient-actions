@@ -50,7 +50,7 @@ async function chooseStatistic(actor?: CreaturePF2e, defaultStatistic?: string) 
         icon: "fa-solid fa-check",
         callback: (event, button) => {
           const statistic = String(
-            new foundry.applications.ux.FormDataExtended(button.form).object.statistic,
+            new foundry.applications.ux.FormDataExtended(button.form!).object.statistic,
           );
           return { statistic, event };
         },

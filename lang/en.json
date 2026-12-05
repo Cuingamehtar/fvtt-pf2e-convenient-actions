@@ -2,10 +2,21 @@
     "pf2e-convenient-actions": {
         "other-action": "Other...",
         "action-category-other": "Other",
+        "battle-medicine": "Battle Medicine",
         "roll-with": "Roll With...",
         "select-action": "Select Action",
         "select-variant": "Select Variant",
         "select-statistic": "Select Statistic",
+        "settings": {
+            "hide-exploration-downtime-in-combat": {
+                "name": "Hide exploration and downtime actions in combat",
+                "hint": "When enabled, exploration and downtime actions will not show in the dropdowns while the actor is in an active encounter (in an initiative list, and has it's initiative rolled)."
+            },
+            "replace-with-workbench-macro": {
+                "name": "Replace some system actions with workbench macros",
+                "hint": "The chosen system actions in dropdowns will be replaced with workbench macros. Note that they use preconfigured statistics, and might require having the acting token selected."
+            }
+        },
         "statistic": "Statistic"
     }
 }
