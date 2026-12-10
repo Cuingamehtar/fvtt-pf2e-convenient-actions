@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.6] - 2026-12-10
+
+- Hide trained actions for untrained skills (can be disabled in settings)
+- Add Computers and Piloting to a list of allowed skills for base system Recall Knowledge
+
 ## [0.5] - 2026-12-05
 
 - When Escape action uses either Acrobatics, Athletics or Unarmed, it defaults to the better modifier (as the system does)

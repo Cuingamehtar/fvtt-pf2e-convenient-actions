@@ -2,6 +2,16 @@ import { MODULE_ID } from "./module";
 import { WorkbenchSupport } from "./workbench";
 
 export function registerSettings() {
+  game.settings.register(MODULE_ID, "hide-trained-for-untrained-skills", {
+    name: `${MODULE_ID}.settings.hide-trained-for-untrained-skills.name`,
+    hint: `${MODULE_ID}.settings.hide-trained-for-untrained-skills.hint`,
+    scope: "user",
+    type: Boolean,
+    config: true,
+    default: true,
+    requiresReload: false,
+  });
+
   game.settings.register(MODULE_ID, "hide-exploration-downtime-in-combat", {
     name: `${MODULE_ID}.settings.hide-exploration-downtime-in-combat.name`,
     hint: `${MODULE_ID}.settings.hide-exploration-downtime-in-combat.hint`,
@@ -34,9 +44,13 @@ export function registerSettings() {
   });
 }
 
-type SettingKey = "hide-exploration-downtime-in-combat" | "replace-with-workbench-macro";
+type SettingKey =
+  | "hide-exploration-downtime-in-combat"
+  | "hide-trained-for-untrained-skills"
+  | "replace-with-workbench-macro";
 
 export function getSetting(key: "hide-exploration-downtime-in-combat"): boolean;
+export function getSetting(key: "hide-trained-for-untrained-skills"): boolean;
 export function getSetting(key: "replace-with-workbench-macro"): Set<string>;
 export function getSetting(key: SettingKey) {
   return game.settings.get(MODULE_ID, key);

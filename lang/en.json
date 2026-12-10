@@ -12,6 +12,10 @@
                 "name": "Hide exploration and downtime actions in combat",
                 "hint": "When enabled, exploration and downtime actions will not show in the dropdowns while the actor is in an active encounter (in an initiative list, and has it's initiative rolled)."
             },
+            "hide-trained-for-untrained-skills": {
+                "name": "Hide trained actions for untrained skills",
+                "hint": "When enabled, actions that require the character to be trained in a skill will not appear in the context menu (this setting is ignored by NPCs)."
+            },
             "replace-with-workbench-macro": {
                 "name": "Replace some system actions with workbench macros",
                 "hint": "The chosen system actions in dropdowns will be replaced with workbench macros. Note that they use preconfigured statistics, and might require having the acting token selected."

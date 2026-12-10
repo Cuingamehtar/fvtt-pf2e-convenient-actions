@@ -56,6 +56,7 @@ export class WorkbenchSupport {
                 m?.execute({ ...getTokenAndActor(options.actors), options }),
               ),
           ),
+          { trained: true },
         ),
       );
       actions.push(
@@ -73,7 +74,7 @@ export class WorkbenchSupport {
               ),
             { cost: 1 },
           ),
-          { predicate: ["feat:battle-medicine"] },
+          { predicate: ["feat:battle-medicine"], trained: true },
         ),
       );
     }

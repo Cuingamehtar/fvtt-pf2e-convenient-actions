@@ -12,6 +12,34 @@ import { WorkbenchSupport } from "./workbench";
 
 type ActionGroup = "encounter" | "exploration" | "downtime" | "other";
 
+const trainedActions = new Set([
+  "maneuver-in-flight",
+  "squeeze",
+  "decipher-writing",
+  "identify-magic",
+  "learn-a-spell",
+  "disarm",
+  "disable-device",
+  "hack",
+  "craft",
+  "earn-income",
+  "feint",
+  "treat-disease",
+  "treat-poison",
+  "treat-wounds",
+  "drive",
+  "navigate",
+  "plot-course",
+  "run-over",
+  "stop",
+  "stunt",
+  "take-control",
+  "create-forgery",
+  "cover-tracks",
+  "track",
+  "pick-a-lock",
+]);
+
 export abstract class AbstractConvenientAction {
   get icon(): string | undefined {
     const cost = this.cost;
@@ -44,6 +72,7 @@ export abstract class AbstractConvenientAction {
   abstract get group(): ActionGroup;
   abstract get isSecret(): boolean;
   abstract get isAttack(): boolean;
+  abstract get isTrained(): boolean;
   get predicate(): Predicate | null {
     if (getSetting("hide-exploration-downtime-in-combat")) {
       const group = this.group;
@@ -121,11 +150,21 @@ export class ConvenientAction extends AbstractConvenientAction {
 
     const statistic = "statistic" in action ? action.statistic : [];
     const stats = Array.isArray(statistic) ? statistic : [String(statistic)];
-    if (this.slug === "recall-knowledge") stats.push("any-lore");
+    if (this.slug === "recall-knowledge") {
+      stats.push("any-lore");
+      stats.push("computers");
+      stats.push("piloting");
+    }
+    if (this.slug === "earn-income") {
+      stats.push("any-lore");
+    }
     return stats;
   }
   get canOverrideStatistics(): boolean {
     return true;
+  }
+  get isTrained() {
+    return trainedActions.has(this.#action.slug);
   }
   get predicate() {
     // For now trivial until proper predicates are added.
@@ -153,6 +192,7 @@ export class ConvenientActionGeneric extends AbstractConvenientAction {
   #attack: boolean;
   #canOverrideStatistics: boolean;
   #predicate: PredicateStatement[] | undefined;
+  #trained: boolean;
 
   constructor(
     slug: string,
@@ -166,6 +206,7 @@ export class ConvenientActionGeneric extends AbstractConvenientAction {
       override?: boolean;
       predicate?: PredicateStatement[];
       attack?: boolean;
+      trained?: boolean;
     } = {},
   ) {
     super();
@@ -182,6 +223,7 @@ export class ConvenientActionGeneric extends AbstractConvenientAction {
     this.#attack = options?.attack ?? false;
     this.#canOverrideStatistics = options?.override ?? true;
     this.#predicate = options?.predicate;
+    this.#trained = options?.trained ?? false;
   }
 
   get slug(): string {
@@ -204,6 +246,9 @@ export class ConvenientActionGeneric extends AbstractConvenientAction {
   }
   get isAttack(): boolean {
     return this.#attack;
+  }
+  get isTrained() {
+    return this.#trained;
   }
   get canOverrideStatistics(): boolean {
     return this.#canOverrideStatistics;

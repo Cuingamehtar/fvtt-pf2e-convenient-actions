@@ -6,6 +6,7 @@ import {
   ConvenientAction,
   ConvenientActionVariant,
 } from "./convenient-action";
+import { getSetting } from "./settings";
 import { getActiveActor, sortByGroupAndLabel } from "./utils";
 import { getVariant } from "./variants";
 
@@ -78,6 +79,7 @@ function actionPostprocess(
 }
 
 function actionPreprocess(action: AbstractConvenientAction, actor?: ActorPF2e) {
+  const hideTrained = getSetting("hide-trained-for-untrained-skills");
   return {
     label: action.label,
     icon: action.icon,
@@ -97,9 +99,21 @@ function actionPreprocess(action: AbstractConvenientAction, actor?: ActorPF2e) {
           statistic: getParentStatistic(element),
         }),
       ),
-    visible: (element: HTMLElement) =>
-      statisticMatchesAction(action, getParentStatistic(element)) &&
-      (!actor || !action.predicate || action.predicate.test(actor.getRollOptions())),
+    visible: (element: HTMLElement) => {
+      const stat = getParentStatistic(element);
+      if (!statisticMatchesAction(action, stat)) return false;
+      if (!actor) return true;
+      const predicate = action.predicate;
+      if (predicate && !predicate.test(actor.getRollOptions())) return false;
+      if (
+        hideTrained &&
+        actor.isOfType("character") &&
+        action.isTrained &&
+        (actor.getStatistic(stat)?.rank ?? 0) < 1
+      )
+        return false;
+      return true;
+    },
   };
 }
 
