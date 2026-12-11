@@ -14,7 +14,7 @@
             },
             "hide-trained-for-untrained-skills": {
                 "name": "Hide trained actions for untrained skills",
-                "hint": "When enabled, actions that require the character to be trained in a skill will not appear in the context menu (this setting is ignored by NPCs)."
+                "hint": "When enabled, actions that require the character to be trained in a skill will not appear in the context menu if the character is untrained (this setting is ignored by NPCs)."
             },
             "replace-with-workbench-macro": {
                 "name": "Replace some system actions with workbench macros",
